@@ -40,6 +40,8 @@ Run these inside the `backend` folder.
 
 In `backend/.env`, set `LOCAL_POSTGRES=false` and change `DATABASE_URL`, for example `postgresql://postgres:yourpassword@localhost:5432/inventory_db`. Then run `npm run setup` again. The database is created if it does not exist.
 
+**Live demo:** https://inventory-management-system-3fvd.onrender.com (the first visit can take a minute)
+
 ## Deploy to Render
 
 [render.yaml](render.yaml) describes the app and its PostgreSQL database, so Render creates both.

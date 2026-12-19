@@ -22,8 +22,8 @@ services:
         generateValue: true # Render random secret banata hai, GitHub par kabhi nahi jata
       - key: LOCAL_POSTGRES
         value: "false"
-      - key: TRUST_PROXY
-        value: "2"
+      - key: TRUST_PROXY # Render ke aage 3 proxy hain
+        value: "3"
       - key: APP_TIMEZONE
         value: Asia/Kolkata
 
