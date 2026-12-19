@@ -74,11 +74,12 @@ export async function seedDemoData() {
 
     // Purane se naye order me insert karo, taaki transaction ID bhi date ke saath badhe.
     history.sort((a, b) => b[1] - a[1]);
-    for (const [productId, daysAgo, type, quantity, reason] of history) {
+    for (const [index, [productId, daysAgo, type, quantity, reason]] of history.entries()) {
+      // Har entry ka time 7 minute alag rakhte hain, taaki history ka order hamesha saaf rahe.
       await client.query(
         `INSERT INTO stock_transactions (user_id, product_id, type, quantity, reason, created_at)
-         VALUES ($1, $2, $3, $4, $5, now() - make_interval(days => $6))`,
-        [user.id, productId, type, quantity, reason, daysAgo],
+         VALUES ($1, $2, $3, $4, $5, now() - make_interval(days => $6, mins => $7))`,
+        [user.id, productId, type, quantity, reason, daysAgo, (history.length - index) * 7],
       );
     }
     return { products: PRODUCTS.length, transactions: history.length };
