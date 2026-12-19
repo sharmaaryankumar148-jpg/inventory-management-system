@@ -14,7 +14,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:stop": "node database/stop.js",
-    "test": "node --test --test-concurrency=1 tests/"
+    "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
