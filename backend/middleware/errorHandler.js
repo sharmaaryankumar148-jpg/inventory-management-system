@@ -7,6 +7,9 @@ const DATABASE_ERRORS = {
   23503: [409, 'A related record no longer exists.'],
   23505: [409, 'This record already exists.'],
   23514: [400, 'The value is outside the allowed range.'],
+  // Database band hai ya abhi start ho raha hai.
+  ECONNREFUSED: [503, 'The database is not running. Restart the app, then try again.'],
+  '57P03': [503, 'The database is starting up. Please try again in a moment.'],
 };
 
 export function notFound(req) {

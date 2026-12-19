@@ -23,9 +23,10 @@ async function loadBinaries() {
 }
 
 // Program chalao aur exit code lo. stdio 'ignore' zaruri hai, warna pg_ctl start kabhi return nahi karta.
+// windowsHide se PostgreSQL ki alag window nahi khulti. Khulti to use band karne par database bhi band ho jata.
 function run(file, args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, args, { stdio: 'ignore', windowsHide: true, detached: true });
+    const child = spawn(file, args, { stdio: 'ignore', windowsHide: true });
     child.on('error', reject);
     child.on('exit', resolve);
   });

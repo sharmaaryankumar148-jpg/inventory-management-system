@@ -22,6 +22,7 @@ Errors always have the same shape. `fields` appears only for validation errors.
 | 409 | Conflict: username taken, or not enough stock |
 | 429 | Too many failed login attempts |
 | 500 | Server error (details are only in the server log) |
+| 503 | The database is not running or is still starting |
 
 ## Authentication
 
