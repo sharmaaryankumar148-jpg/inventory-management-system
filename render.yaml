@@ -6,10 +6,9 @@ services:
     runtime: node
     plan: free
     region: singapore # India ke sabse paas wala region
-    rootDir: backend
-    buildCommand: npm ci --omit=optional # local PostgreSQL ki badi files yahan nahi chahiye
+    buildCommand: npm ci --omit=optional --prefix backend # local PostgreSQL ki badi files yahan nahi chahiye
     # Har start par demo account fresh hota hai. Baaki users ka data waisa hi rehta hai.
-    startCommand: node database/seed.js && node server.js
+    startCommand: node backend/database/seed.js && node backend/server.js
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
