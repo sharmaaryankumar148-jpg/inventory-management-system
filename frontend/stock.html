@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock management | Inventory</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/stock.js"></script>
+</head>
+<body data-page="stock">
+  <aside id="sidebar"></aside>
+  <main>
+    <header class="page-head"><h1>Stock management</h1></header>
+    <div class="grid two">
+      <section class="card">
+        <h2>Select a product</h2>
+        <input id="product-search" type="search" placeholder="Search by name" aria-label="Search products by name" maxlength="120">
+        <div id="results"></div>
+      </section>
+      <section class="card">
+        <h2>Record movement</h2>
+        <div class="segmented" role="group" aria-label="Movement type">
+          <button type="button" data-type="IN">Stock in</button>
+          <button type="button" data-type="OUT">Stock out</button>
+        </div>
+        <form id="movement">
+          <p class="form-error" role="alert" hidden></p>
+          <div id="fields"></div>
+          <button class="button primary" type="submit" hidden>Add stock</button>
+        </form>
+      </section>
+      <section class="card span-2">
+        <div class="card-head"><h2>Recent movements</h2><a href="/transactions">View all</a></div>
+        <div id="recent"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

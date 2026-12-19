@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions | Inventory</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/transactions.js"></script>
+</head>
+<body data-page="transactions">
+  <aside id="sidebar"></aside>
+  <main>
+    <header class="page-head"><h1>Transactions</h1></header>
+    <section class="card">
+      <form id="filters" class="filters" role="search">
+        <input name="search" type="search" placeholder="Search by product" aria-label="Search by product name" maxlength="120">
+        <select name="type" aria-label="Transaction type">
+          <option value="">Stock in and out</option><option value="IN">Stock in</option><option value="OUT">Stock out</option>
+        </select>
+      </form>
+      <div id="transactions"></div>
+      <div id="pagination" class="pagination" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

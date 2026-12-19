@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products | Inventory</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/products.js"></script>
+</head>
+<body data-page="products">
+  <aside id="sidebar"></aside>
+  <main>
+    <header class="page-head">
+      <h1>Products</h1>
+      <button class="button primary" type="button" data-action="add">Add product</button>
+    </header>
+    <section class="card">
+      <form id="filters" class="filters" role="search">
+        <input name="search" type="search" placeholder="Search by name" aria-label="Search products by name" maxlength="120">
+        <select name="category" aria-label="Category"><option value="">All categories</option></select>
+        <select name="status" aria-label="Stock status">
+          <option value="">Any status</option><option value="IN_STOCK">In stock</option>
+          <option value="LOW_STOCK">Low stock</option><option value="OUT_OF_STOCK">Out of stock</option>
+        </select>
+      </form>
+      <div id="products"></div>
+      <div id="pagination" class="pagination" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
