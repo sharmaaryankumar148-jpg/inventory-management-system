@@ -12,15 +12,15 @@
   <aside id="sidebar"></aside>
   <main>
     <header class="page-head"><h1>Stock management</h1></header>
-    <div class="grid two">
-      <section class="card">
+    <div class="grid">
+      <section class="card span-3">
         <h2>Select a product</h2>
         <input id="product-search" type="search" placeholder="Search by name" aria-label="Search products by name" maxlength="120">
         <div id="results"></div>
       </section>
-      <section class="card">
+      <section class="card span-3">
         <h2>Record movement</h2>
-        <div class="segmented" role="group" aria-label="Movement type">
+        <div class="type-switch" role="group" aria-label="Movement type">
           <button type="button" data-type="IN">Stock in</button>
           <button type="button" data-type="OUT">Stock out</button>
         </div>
@@ -30,7 +30,7 @@
           <button class="button primary" type="submit" hidden>Add stock</button>
         </form>
       </section>
-      <section class="card span-2">
+      <section class="card full-row">
         <div class="card-head"><h2>Recent movements</h2><a href="/transactions">View all</a></div>
         <div id="recent"></div>
       </section>

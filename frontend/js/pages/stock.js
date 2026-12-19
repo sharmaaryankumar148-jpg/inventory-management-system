@@ -2,7 +2,7 @@ import '../layout.js';
 import { api, toQuery } from '../api.js';
 import { attachPreview, stockFields, stockText, submitMovement } from '../stockForm.js';
 import {
-  $, createLoader, debounce, emptyState, formatNumber, handleSubmit, html, setHtml, statusBadge, transactionTable,
+  $, createLoader, debounce, emptyState, formatNumber, handleSubmit, html, setHtml, statusBadge, toast, transactionTable,
 } from '../ui.js';
 
 const form = $('#movement');
@@ -10,7 +10,8 @@ const search = $('#product-search');
 const loadResults = createLoader($('#results'));
 const loadRecent = createLoader($('#recent'));
 let product = null;
-let type = new URLSearchParams(window.location.search).get('type') === 'OUT' ? 'OUT' : 'IN';
+const params = new URLSearchParams(window.location.search);
+let type = params.get('type') === 'OUT' ? 'OUT' : 'IN';
 
 /** Step 1: product dhundo. Hazaaron products ho tab bhi sirf 6 result aate hain. */
 function searchProducts() {
@@ -65,6 +66,14 @@ handleSubmit(form, async (values) => {
 });
 search.addEventListener('input', debounce(searchProducts));
 
+// Dashboard ka "Restock" button /stock?type=IN&product=5 par bhejta hai, to product pehle se chuna hua mile.
+if (params.has('product')) {
+  try {
+    ({ product } = await api.get(`/products/${encodeURIComponent(params.get('product'))}`));
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
 showForm();
 searchProducts();
 showRecent();

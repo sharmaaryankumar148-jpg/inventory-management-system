@@ -3,7 +3,7 @@ import { api, toQuery } from '../api.js';
 import { openStockDialog } from '../stockForm.js';
 import {
   $, createLoader, debounce, emptyState, formatDateTime, formatMoney, formatNumber, html, openDialog,
-  renderPagination, setHtml, statusBadge, toast, transactionTable,
+  renderPagination, setHtml, statusBadge, stockMeter, toast, transactionTable,
 } from '../ui.js';
 
 const table = $('#products');
@@ -30,18 +30,15 @@ function showProducts({ items, pagination }) {
       : emptyState('No products yet', 'Add your first product to start tracking stock.',
         html`<button class="button primary" type="button" data-action="add">Add product</button>`));
   } else {
-    setHtml(table, html`<div class="table-wrap"><table>
-      <thead><tr><th class="num">ID</th><th>Product</th><th>Category</th><th class="num">Unit price</th><th class="num">Available</th>
-        <th class="num">Minimum</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    setHtml(table, html`<div class="table-wrap"><table class="stack">
+      <thead><tr><th>Product</th><th>Category</th><th class="num">Unit price</th><th>Available</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${items.map((p) => html`<tr data-id="${p.id}">
-        <td class="num muted">${p.id}</td>
-        <td><button class="link" type="button" data-action="view">${p.name}</button></td>
-        <td>${p.category}</td>
-        <td class="num">${formatMoney(p.price)}</td>
-        <td class="num">${formatNumber(p.quantity)}</td>
-        <td class="num">${formatNumber(p.min_stock_level)}</td>
-        <td>${statusBadge(p.status)}</td>
-        <td class="actions">
+        <td class="full"><button class="link" type="button" data-action="view">${p.name}</button> <small>#${p.id}</small></td>
+        <td data-label="Category">${p.category}</td>
+        <td class="num" data-label="Unit price">${formatMoney(p.price)}</td>
+        <td class="stock-cell" data-label="Available">${formatNumber(p.quantity)} <small>min ${formatNumber(p.min_stock_level)}</small>${stockMeter(p)}</td>
+        <td data-label="Status">${statusBadge(p.status)}</td>
+        <td class="actions full">
           <button class="button small" type="button" data-action="in" aria-label="Stock in ${p.name}">In</button>
           <button class="button small" type="button" data-action="out" aria-label="Stock out ${p.name}" ${p.quantity === 0 && 'disabled'}>Out</button>
           <button class="button small" type="button" data-action="edit" aria-label="Edit ${p.name}">Edit</button>
@@ -157,8 +154,8 @@ document.addEventListener('click', (event) => {
 const applyFilters = () => { page = 1; loadProducts(); };
 filters.addEventListener('submit', (event) => event.preventDefault());
 filters.search.addEventListener('input', debounce(applyFilters));
-filters.category.addEventListener('change', applyFilters);
-filters.status.addEventListener('change', applyFilters);
+// Category dropdown aur status chips dono yahin sambhalte hain. Search ka apna listener upar hai.
+filters.addEventListener('change', (event) => { if (event.target !== filters.search) applyFilters(); });
 
 await refresh();
 // Dashboard ka "Add product" button /products?new=1 par bhejta hai.

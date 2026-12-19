@@ -153,7 +153,7 @@ Simple HTML, CSS aur JavaScript. Koi framework ya build step nahi.
 |---|---|
 | `js/api.js` | Backend se baat karna aur token bhejna |
 | `js/ui.js` | Popup, notification, loading, pagination |
-| `js/layout.js` | Sidebar aur login check |
+| `js/layout.js` | Side menu (mobile par neeche ke tabs) aur login check |
 | `js/stockForm.js` | Stock form, jo do pages me use hota hai |
 | `js/pages/*.js` | Har page ka apna code |
 

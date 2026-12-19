@@ -21,11 +21,15 @@ const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR
 const wholeMoney = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const compactMoney = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 });
 const number = new Intl.NumberFormat('en-IN');
+const day = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 const dateTime = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 export const formatMoney = (value) => money.format(value);
 export const formatWholeMoney = (value) => wholeMoney.format(value);
 export const formatCompactMoney = (value) => compactMoney.format(value);
 export const formatNumber = (value) => number.format(value);
+export const formatDay = (value) => day.format(new Date(value));
+export const formatTime = (value) => time.format(new Date(value));
 export const formatDateTime = (value) => dateTime.format(new Date(value));
 
 const STATUS = {
@@ -37,22 +41,48 @@ export const statusBadge = (status) => html`<span class="badge ${STATUS[status][
 export const typeBadge = (type) =>
   html`<span class="badge ${type === 'IN' ? 'in' : 'out'}">${type === 'IN' ? 'Stock in' : 'Stock out'}</span>`;
 
-/** Transactions table. Dashboard, Stock, Transactions aur product details sab yahi use karte hain. */
-export const transactionTable = (items, { showProduct = true, showUser = false } = {}) => html`
-  <div class="table-wrap"><table>
+/**
+ * Stock ka chhota bar. Khadi line minimum level hai, jo bar ke theek beech me aati hai:
+ * line se aage = stock theek hai, line se peeche = order karna hai.
+ */
+export function stockMeter({ quantity, min_stock_level: minimum, status }) {
+  const percent = quantity === 0 ? 0 : minimum === 0 ? 100 : Math.min(100, Math.max(4, (quantity / (minimum * 2)) * 100));
+  return html`<svg class="meter ${status}" aria-hidden="true">
+    <rect class="track" y="2" width="100%" height="6" rx="3"/>
+    <rect class="fill" y="2" width="${percent}%" height="6" rx="3"/>
+    ${minimum > 0 && html`<rect class="mark" x="50%" width="2" height="10"/>`}</svg>`;
+}
+
+/** Share dikhane wala bar, 0 se 100 percent. */
+export const shareBar = (percent) => html`<div class="share"><svg class="meter" aria-hidden="true">
+  <rect class="track" y="2" width="100%" height="6" rx="3"/><rect class="fill" y="2" width="${percent}%" height="6" rx="3"/>
+  </svg><b>${percent.toFixed(1)}%</b></div>`;
+
+const dayOf = (t) => formatDay(t.created_at);
+
+/**
+ * Transactions table. Dashboard, Stock, Transactions aur product details sab yahi use karte hain.
+ * byDay: true ho to entries din ke hisaab se group hoti hain aur date har row me repeat nahi hoti.
+ */
+export const transactionTable = (items, { showProduct = true, showUser = false, byDay = false } = {}) => {
+  const columns = 4 + (showProduct ? 1 : 0) + (showUser ? 2 : 0);
+  return html`<div class="table-wrap"><table class="stack">
     <thead><tr>
-      <th>Date</th>${showProduct && html`<th>Product</th>`}<th>Type</th><th class="num">Quantity</th><th>Reason</th>
-      ${showUser && html`<th>User</th><th class="num">ID</th>`}
+      ${showProduct && html`<th>Product</th>`}<th>Type</th><th class="num">Quantity</th><th>Reason</th>
+      <th>${byDay ? 'Time' : 'Date'}</th>${showUser && html`<th>User</th><th class="num">ID</th>`}
     </tr></thead>
-    <tbody>${items.map((t) => html`<tr>
-      <td class="nowrap">${formatDateTime(t.created_at)}</td>
-      ${showProduct && html`<td>${t.product_name}</td>`}
-      <td>${typeBadge(t.type)}</td>
-      <td class="num">${t.type === 'IN' ? '+' : '−'}${formatNumber(t.quantity)}</td>
-      <td>${t.reason ?? html`<span class="muted">Not given</span>`}</td>
-      ${showUser && html`<td>${t.username}</td><td class="num muted">${t.id}</td>`}
-    </tr>`)}</tbody>
+    <tbody>${items.map((t, i) => html`
+      ${byDay && (i === 0 || dayOf(items[i - 1]) !== dayOf(t)) && html`<tr class="day"><th colspan="${columns}" scope="rowgroup">${dayOf(t)}</th></tr>`}
+      <tr>
+        ${showProduct && html`<td class="full"><strong>${t.product_name}</strong></td>`}
+        <td>${typeBadge(t.type)}</td>
+        <td class="num quantity ${t.type === 'IN' ? 'plus' : 'minus'}">${t.type === 'IN' ? '+' : '−'}${formatNumber(t.quantity)}</td>
+        <td data-label="Reason">${t.reason ?? html`<span class="muted">Not given</span>`}</td>
+        <td class="nowrap" data-label="${byDay ? 'Time' : 'Date'}">${byDay ? formatTime(t.created_at) : formatDateTime(t.created_at)}</td>
+        ${showUser && html`<td data-label="User">${t.username}</td><td class="num muted" data-label="ID">${t.id}</td>`}
+      </tr>`)}</tbody>
   </table></div>`;
+};
 
 export const emptyState = (title, hint, action) =>
   html`<div class="state"><strong>${title}</strong><p>${hint}</p>${action}</div>`;
@@ -82,7 +112,7 @@ export function createLoader(element) {
   };
 }
 
-/** Upar-daayein chhota notification. Success 4 second me hat jata hai, error 7 second me. */
+/** Neeche chhota notification. Success 4 second me hat jata hai, error 7 second me. */
 export function toast(message, type = 'success') {
   let area = $('#toasts');
   if (!area) {
@@ -126,10 +156,13 @@ export function handleSubmit(form, work) {
   });
 }
 
-/** Popup. onSubmit diya to form banta hai, warna sirf Close button wali details window. */
+/**
+ * Side panel (mobile par neeche se khulta hai). onSubmit diya to form banta hai, warna sirf Close button.
+ * danger: true ho to beech me chhota confirm box khulta hai.
+ */
 export function openDialog({ title, body, submitLabel, danger = false, wide = false, onSubmit }) {
   const dialog = document.createElement('dialog');
-  dialog.className = wide ? 'wide' : '';
+  dialog.className = danger ? 'confirm' : `panel ${wide ? 'wide' : ''}`;
   setHtml(dialog, html`<form>
     <h2>${title}</h2>
     <p class="form-error" role="alert" hidden></p>

@@ -19,10 +19,12 @@
       <form id="filters" class="filters" role="search">
         <input name="search" type="search" placeholder="Search by name" aria-label="Search products by name" maxlength="120">
         <select name="category" aria-label="Category"><option value="">All categories</option></select>
-        <select name="status" aria-label="Stock status">
-          <option value="">Any status</option><option value="IN_STOCK">In stock</option>
-          <option value="LOW_STOCK">Low stock</option><option value="OUT_OF_STOCK">Out of stock</option>
-        </select>
+        <fieldset class="chips" aria-label="Stock status">
+          <label><input type="radio" name="status" value="" checked><span>All</span></label>
+          <label><input type="radio" name="status" value="IN_STOCK"><span>In stock</span></label>
+          <label><input type="radio" name="status" value="LOW_STOCK"><span>Low stock</span></label>
+          <label><input type="radio" name="status" value="OUT_OF_STOCK"><span>Out of stock</span></label>
+        </fieldset>
       </form>
       <div id="products"></div>
       <div id="pagination" class="pagination" hidden></div>

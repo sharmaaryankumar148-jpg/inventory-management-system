@@ -2,7 +2,7 @@ import '../layout.js';
 import { api } from '../api.js';
 import {
   $, createLoader, emptyState, formatCompactMoney, formatMoney, formatNumber, formatWholeMoney, html, setHtml,
-  statusBadge, transactionTable,
+  stockMeter, transactionTable,
 } from '../ui.js';
 
 const { Chart } = window;
@@ -37,22 +37,23 @@ function drawChart(id, { hasData, empty, label, config, head, rows }) {
 }
 
 function showSummary(s) {
+  // Har card: [label, value, chhota note, CSS class]
   const cards = [
+    ['Inventory value', formatWholeMoney(s.total_inventory_value), 'Price × available quantity', 'hero'],
     ['Total products', formatNumber(s.total_products)],
     ['Stock units', formatNumber(s.total_stock_quantity)],
-    ['Inventory value', formatWholeMoney(s.total_inventory_value)],
-    ['Low stock products', formatNumber(s.low_stock_count), s.low_stock_count > 0 && 'Needs restocking'],
-    ['Stock-in transactions', formatNumber(s.stock_in_transactions), `${formatNumber(s.stock_in_units)} units in`],
-    ['Stock-out transactions', formatNumber(s.stock_out_transactions), `${formatNumber(s.stock_out_units)} units out`],
+    ['Low stock products', formatNumber(s.low_stock_count), null, s.low_stock_count > 0 && 'alert'],
+    ['Stock-in transactions', formatNumber(s.stock_in_transactions), `${formatNumber(s.stock_in_units)} units in`, 'half'],
+    ['Stock-out transactions', formatNumber(s.stock_out_transactions), `${formatNumber(s.stock_out_units)} units out`, 'half'],
   ];
-  setHtml($('#kpis'), cards.map(([label, value, note]) => html`<div class="card kpi">
+  setHtml($('#kpis'), cards.map(([label, value, note, type]) => html`<div class="kpi ${type}">
     <span>${label}</span><strong>${value}</strong>${note && html`<small>${note}</small>`}</div>`));
 }
 
 function showMovement(days) {
   const line = (label, key, stroke) => ({
-    label, data: days.map((day) => day[key]), borderColor: stroke, backgroundColor: stroke, borderWidth: 2,
-    pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
+    label, data: days.map((day) => day[key]), borderColor: stroke, borderWidth: 2,
+    fill: true, backgroundColor: `${stroke}1f`, pointBackgroundColor: stroke, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
   });
   drawChart('movement', {
     hasData: days.some((day) => day.stock_in || day.stock_out),
@@ -85,7 +86,7 @@ function showBars(id, { items, name, value, format, axisFormat, label, empty, he
       type: 'bar',
       data: {
         labels: items.map(name),
-        datasets: [{ data: items.map(value), backgroundColor: SERIES[0], borderRadius: 4, maxBarThickness: 22 }],
+        datasets: [{ data: items.map(value), backgroundColor: SERIES[0], borderRadius: 4, maxBarThickness: 20 }],
       },
       options: {
         indexAxis: 'y',
@@ -154,9 +155,9 @@ function showDashboard(data) {
     label: 'Bar chart of inventory value by category', empty: 'No stock value yet.', head: ['Category', 'Value'],
   });
   setHtml($('#alerts'), data.low_stock_products.length
-    ? html`<ul class="alerts">${data.low_stock_products.map((p) => html`<li>
-        <span><strong>${p.name}</strong><small>${formatNumber(p.quantity)} left, minimum ${formatNumber(p.min_stock_level)}</small></span>
-        ${statusBadge(p.status)}</li>`)}</ul>`
+    ? html`<ul class="restock">${data.low_stock_products.map((p) => html`<li>
+        <div><strong>${p.name}</strong><small>${p.quantity === 0 ? 'Out of stock' : `${formatNumber(p.quantity)} left`}, minimum ${formatNumber(p.min_stock_level)}</small>${stockMeter(p)}</div>
+        <a class="button small" href="/stock?type=IN&product=${p.id}" aria-label="Restock ${p.name}">Restock</a></li>`)}</ul>`
     : emptyState('All stocked up', 'No product is below its minimum level.'));
   setHtml($('#recent'), data.recent_transactions.length ? transactionTable(data.recent_transactions)
     : emptyState('No stock movements yet', 'Add a product or record a stock-in to get started.'));
