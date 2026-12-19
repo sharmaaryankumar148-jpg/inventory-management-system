@@ -40,6 +40,20 @@ Run these inside the `backend` folder.
 
 In `backend/.env`, set `LOCAL_POSTGRES=false` and change `DATABASE_URL`, for example `postgresql://postgres:yourpassword@localhost:5432/inventory_db`. Then run `npm run setup` again. The database is created if it does not exist.
 
+## Deploy to Render
+
+[render.yaml](render.yaml) describes the app and its PostgreSQL database, so Render creates both.
+
+1. Log in to [Render](https://dashboard.render.com) with GitHub.
+2. Choose **New > Blueprint** and pick this repository.
+3. Check the list of resources, then choose **Deploy Blueprint**.
+
+Good to know about the free plan:
+
+- The app sleeps after 15 minutes without visitors. The next visit takes about a minute to load.
+- **A free database expires after 30 days**, and Render deletes it 14 days later unless you upgrade. To keep data longer, set `DATABASE_URL` to a database from another provider.
+- The demo account is public and is reset every time the app starts. Create your own account for real data.
+
 ## Features
 
 - Register, log in and log out. Every user sees only their own inventory
@@ -78,6 +92,7 @@ frontend/
   css/           Styles
   js/            API client, shared UI helpers and one file per page
   *.html         One file per page
+render.yaml      Render deployment settings
 docs/
   API.md              API reference
   HINGLISH_GUIDE.md   Every feature explained in Hinglish

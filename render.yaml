@@ -1,0 +1,35 @@
+# Render Blueprint: is file se Render app aur database dono khud bana deta hai.
+# Poore steps README ke "Deploy to Render" section me hain.
+services:
+  - type: web
+    name: inventory-management-system
+    runtime: node
+    plan: free
+    region: singapore # India ke sabse paas wala region
+    rootDir: backend
+    buildCommand: npm ci --omit=optional # local PostgreSQL ki badi files yahan nahi chahiye
+    # Har start par demo account fresh hota hai. Baaki users ka data waisa hi rehta hai.
+    startCommand: node database/seed.js && node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventory-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true # Render random secret banata hai, GitHub par kabhi nahi jata
+      - key: LOCAL_POSTGRES
+        value: "false"
+      - key: TRUST_PROXY
+        value: "2"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+
+databases:
+  - name: inventory-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    ipAllowList: [] # database sirf hamari app se khulta hai, internet se nahi

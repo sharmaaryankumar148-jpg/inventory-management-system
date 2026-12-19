@@ -27,6 +27,8 @@ export const env = {
   databaseUrl,
   databaseName: decodeURIComponent(databaseUrl.pathname.slice(1)),
   localPostgres: process.env.LOCAL_POSTGRES === 'true',
+  // Hosting par app ke aage kitne proxy hain. 0 = local, seedha http. Zyada = https proxy ke peeche.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
   timezone: process.env.APP_TIMEZONE || 'Asia/Kolkata',
   jwtSecret: JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',

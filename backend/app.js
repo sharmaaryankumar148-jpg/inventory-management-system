@@ -1,14 +1,17 @@
 import path from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
-import { BACKEND_DIR } from './config/env.js';
+import { BACKEND_DIR, env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { api } from './routes/index.js';
 
 export const app = express();
 
-// Security headers. upgrade-insecure-requests band hai kyunki local app http par chalti hai.
-app.use(helmet({
+// Proxy ke peeche visitor ka asli IP chahiye, warna login limit sab users ki ek saath ginti hai.
+app.set('trust proxy', env.trustProxy);
+
+// Security headers. https wale do rules sirf hosting par on hote hain, local app http par chalti hai.
+app.use(helmet(env.trustProxy ? {} : {
   contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null } },
   strictTransportSecurity: false,
 }));
