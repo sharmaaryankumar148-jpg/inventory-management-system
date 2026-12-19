@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Inventory</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/login.js"></script>
+</head>
+<body class="auth">
+  <main class="card">
+    <p class="auth-brand">Inventory</p>
+    <h1 id="title">Log in</h1>
+    <p id="expired" class="notice" hidden>Your session expired. Please log in again.</p>
+    <form id="auth-form">
+      <p class="form-error" role="alert" hidden></p>
+      <label>Username
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required autofocus>
+        <small id="username-hint" hidden>3 to 30 letters, numbers or underscores</small>
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required>
+        <small id="password-hint" hidden>At least 8 characters</small>
+      </label>
+      <button class="button primary" type="submit">Log in</button>
+    </form>
+    <p class="muted"><span id="switch-text">New here?</span> <button class="link" id="switch" type="button">Create an account</button></p>
+  </main>
+</body>
+</html>
