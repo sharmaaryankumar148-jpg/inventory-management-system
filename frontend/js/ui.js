@@ -22,6 +22,7 @@ const wholeMoney = new Intl.NumberFormat('en-IN', { style: 'currency', currency:
 const compactMoney = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 });
 const number = new Intl.NumberFormat('en-IN');
 const day = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' });
 const dateTime = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 export const formatMoney = (value) => money.format(value);
@@ -29,6 +30,7 @@ export const formatWholeMoney = (value) => wholeMoney.format(value);
 export const formatCompactMoney = (value) => compactMoney.format(value);
 export const formatNumber = (value) => number.format(value);
 export const formatDay = (value) => day.format(new Date(value));
+export const formatDate = (value) => date.format(new Date(value));
 export const formatTime = (value) => time.format(new Date(value));
 export const formatDateTime = (value) => dateTime.format(new Date(value));
 

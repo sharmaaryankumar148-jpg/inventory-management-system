@@ -1,5 +1,6 @@
 import '../layout.js';
-import { api, download } from '../api.js';
+import { api, download, saveFile } from '../api.js';
+import { loadReorder, reorderCsv, showReorder } from '../reorder.js';
 import { $, createLoader, emptyState, formatMoney, formatNumber, html, setHtml, shareBar, statusBadge, stockMeter, toast } from '../ui.js';
 
 const content = $('#report');
@@ -30,10 +31,14 @@ const showValuation = ({ total_value: total, categories, products }) => setHtml(
         <td class="num">${formatNumber(p.quantity)}</td><td class="num">${formatMoney(p.stock_value)}</td></tr>`)}</tbody>
       <tfoot><tr><td colspan="4">Total</td><td class="num">${formatMoney(total)}</td></tr></tfoot></table></div>`);
 
-const REPORTS = { 'low-stock': showLowStock, valuation: showValuation };
-const currentReport = () => (window.location.hash === '#valuation' ? 'valuation' : 'low-stock');
+const REPORTS = {
+  reorder: { get: loadReorder, show: (data) => showReorder(content, data), file: 'reorder-list.csv' },
+  'low-stock': { get: () => api.get('/reports/low-stock'), show: showLowStock, file: 'low-stock-report.csv' },
+  valuation: { get: () => api.get('/reports/valuation'), show: showValuation, file: 'stock-valuation-report.csv' },
+};
+// URL ka #reorder, #low-stock ya #valuation decide karta hai ki kaunsi report dikhegi.
+const currentReport = () => (Object.hasOwn(REPORTS, window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'reorder');
 
-// URL ka #valuation ya #low-stock decide karta hai ki kaunsi report dikhegi.
 function showReport() {
   const name = currentReport();
   for (const tab of document.querySelectorAll('.report-links a')) {
@@ -41,8 +46,8 @@ function showReport() {
   }
   content.replaceChildren();
   load(async () => {
-    const data = await api.get(`/reports/${name}`);
-    return () => REPORTS[name](data);
+    const data = await REPORTS[name].get();
+    return () => REPORTS[name].show(data);
   });
 }
 
@@ -51,9 +56,10 @@ $('#export').addEventListener('click', async (event) => {
   const name = currentReport();
   button.disabled = true;
   try {
-    const filename = name === 'valuation' ? 'stock-valuation-report.csv' : 'low-stock-report.csv';
-    await download(`/reports/${name}?format=csv`, filename);
-    toast(`Exported ${filename}.`);
+    const { file } = REPORTS[name];
+    if (name === 'reorder') saveFile(reorderCsv(), file); // order quantity user ne badli ho sakti hai, isliye ye file yahin banti hai
+    else await download(`/reports/${name}?format=csv`, file);
+    toast(`Exported ${file}.`);
   } catch (error) {
     toast(error.message, 'error');
   } finally {

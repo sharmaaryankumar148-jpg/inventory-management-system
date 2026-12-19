@@ -1,5 +1,6 @@
 import '../layout.js';
 import { api, toQuery } from '../api.js';
+import { openImport } from '../importProducts.js';
 import { openStockDialog } from '../stockForm.js';
 import {
   $, createLoader, debounce, emptyState, formatDateTime, formatMoney, formatNumber, html, openDialog,
@@ -137,6 +138,7 @@ function confirmDelete(product) {
 
 const actions = {
   add: () => openProductForm(),
+  import: () => openImport(() => { page = 1; refresh(); }),
   view: openDetails,
   edit: openProductForm,
   in: (product) => openStockDialog('IN', product, loadProducts),
@@ -158,8 +160,8 @@ filters.search.addEventListener('input', debounce(applyFilters));
 filters.addEventListener('change', (event) => { if (event.target !== filters.search) applyFilters(); });
 
 await refresh();
-// Dashboard ka "Add product" button /products?new=1 par bhejta hai.
-if (new URLSearchParams(window.location.search).has('new')) {
-  window.history.replaceState(null, '', '/products');
-  openProductForm();
-}
+// Dashboard ka "Add product" button /products?new=1 par bhejta hai, aur quick search /products?view=5 par.
+const params = new URLSearchParams(window.location.search);
+if (params.size) window.history.replaceState(null, '', '/products');
+if (params.has('new')) openProductForm();
+if (params.has('view')) openDetails({ id: encodeURIComponent(params.get('view')) });

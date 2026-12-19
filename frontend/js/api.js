@@ -61,12 +61,26 @@ export function toQuery(params) {
   return entries.length ? `?${new URLSearchParams(entries)}` : '';
 }
 
-/** Download link me token nahi bhej sakte, isliye file fetch karke browser se save karwate hain. */
-export async function download(path, filename) {
-  const blob = await (await send('GET', path)).blob();
+/** Paginated list ke saare pages, 100-100 karke. stop(items) true de to aage ke pages nahi mangwata. */
+export async function getAll(path, params = {}, stop = () => false) {
+  const all = [];
+  for (let page = 1, pages = 1; page <= pages; page += 1) {
+    const { items, pagination } = await api.get(`${path}${toQuery({ ...params, page, limit: 100 })}`);
+    all.push(...items);
+    pages = stop(items) ? 0 : pagination.pages;
+  }
+  return all;
+}
+
+export function saveFile(blob, filename) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+/** Download link me token nahi bhej sakte, isliye file fetch karke browser se save karwate hain. */
+export async function download(path, filename) {
+  saveFile(await (await send('GET', path)).blob(), filename);
 }

@@ -155,9 +155,33 @@ Simple HTML, CSS aur JavaScript. Koi framework ya build step nahi.
 | `js/ui.js` | Popup, notification, loading, pagination |
 | `js/layout.js` | Side menu (mobile par neeche ke tabs) aur login check |
 | `js/stockForm.js` | Stock form, jo do pages me use hota hai |
+| `js/reorder.js` | Reorder planner ka hisaab aur screen |
+| `js/quickSearch.js` | Ctrl+K wala quick search |
+| `js/importProducts.js`, `js/csv.js` | CSV file se products add karna, aur CSV banana |
+| `js/theme.js` | Light/dark mode, page khulne se pehle lagta hai |
 | `js/pages/*.js` | Har page ka apna code |
 
 User ka likha text hamesha escape hota hai. Koi product ka naam `<script>` rakh de to wo text ki tarah dikhega, chalega nahi (XSS protection).
+
+### Khaas features (inke liye backend me kuch nahi badla)
+
+**Reorder planner** (Reports page). Batata hai kaunsa product kitne din me khatam hoga aur kitna mangwana hai.
+
+```
+roz ki bikri     = pichhle 30 din ke stock-out units / 30
+kitne din chalega = available / roz ki bikri
+order            = (roz ki bikri x aage ke din) + minimum stock - available
+```
+
+Example: LED Bulb 30 din me 50 bike, yani roz 1.67. Available 0, minimum 20. Agle 15 din ke liye order = 1.67 x 15 + 20 - 0 = 45.
+
+Product 30 din se naya ho to utne hi din se divide karte hain jitne din purana hai, lekin kam se kam 7 se. Warna pehle din 10 bikne par lagega ki roz 10 bikte hain. Ye seedha average hai, isliye tyohar jaisi achanak badhi demand ise nahi pata. Isi wajah se quantity user badal sakta hai.
+
+**Quick search** (Ctrl+K). Product ya page ka naam likho aur Enter dabao. `rice -5` likhne par stock-out form khulta hai jisme 5 pehle se bhara hota hai. Save user khud karta hai, taaki galti se stock na badle.
+
+**CSV import** (Products page). Har row usi `POST /api/products` se jati hai jo form use karta hai, isliye validation ek hi jagah rehti hai. Jo row galat ho uska number aur wajah dikhti hai. Jis naam ka product pehle se hai wo skip hota hai, isliye file theek karke dobara import karna safe hai.
+
+**Dark mode**. Saare colours CSS variables me hain. Dark mode sirf unki value badalta hai. Pasand `localStorage` me save hoti hai.
 
 ## 12. Interview me pooche ja sakne wale sawal
 
@@ -168,5 +192,7 @@ User ka likha text hamesha escape hota hai. Koi product ka naam `<script>` rakh 
 **Doosre ka product maangne par 403 ki jagah 404 kyun?** 403 se pata chal jata ki wo ID exist karti hai. 404 kuch nahi batata.
 
 **Stock-out ki complexity kya hai?** Product primary key index se milta hai, isliye `O(log n)`. Product kitne bhi hon, ek hi row lock hoti hai.
+
+**Reorder planner browser me kyun, backend me kyun nahi?** Maujooda API se hi sab data mil raha tha, isliye naya endpoint nahi chahiye tha. Nuksan ye hai ki browser ko 30 din ki saari stock-out entries mangwani padti hain. Data bahut badha to ye hisaab SQL ke `SUM ... GROUP BY product_id` me le jaunga.
 
 **Bahut zyada data ho jaye to kya sudharoge?** Dashboard ke totals har baar poore user ke data par nikalte hain. Lakhon transactions hone par daily summary table ya materialized view banaunga.

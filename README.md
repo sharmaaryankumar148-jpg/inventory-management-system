@@ -47,6 +47,10 @@ In `backend/.env`, set `LOCAL_POSTGRES=false` and change `DATABASE_URL`, for exa
 - Stock in and stock out, with a full movement history
 - Low-stock and stock valuation reports, with CSV export
 - Dashboard with six key numbers, four charts, low-stock alerts and recent transactions
+- Reorder planner: estimates when each product will run out from the last 30 days of stock-outs, suggests how much to order, and shares the list on WhatsApp
+- Quick search with `Ctrl+K`: find any product or page, or type `rice -5` to open a filled-in stock-out form
+- CSV import for adding many products at once, with row-by-row errors
+- Light and dark mode, on desktop, tablet and mobile
 
 ## How stock stays correct
 

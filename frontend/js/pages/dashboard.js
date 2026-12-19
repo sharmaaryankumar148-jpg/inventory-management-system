@@ -8,10 +8,16 @@ import {
 const { Chart } = window;
 const css = getComputedStyle(document.documentElement);
 const color = (name) => css.getPropertyValue(name).trim();
-const SERIES = [1, 2, 3, 4, 5, 6].map((n) => color(`--series-${n}`));
 const MAX_SLICES = 6;
+let SERIES;
 
-Object.assign(Chart.defaults, { maintainAspectRatio: false, animation: false, color: color('--muted'), borderColor: color('--grid') });
+/** Chart ke colours CSS se aate hain. Dark mode badalne par dobara padhte hain. */
+function readColors() {
+  SERIES = [1, 2, 3, 4, 5, 6].map((n) => color(`--series-${n}`));
+  Object.assign(Chart.defaults, { color: color('--muted'), borderColor: color('--grid') });
+}
+readColors();
+Object.assign(Chart.defaults, { maintainAspectRatio: false, animation: false });
 Chart.defaults.font.family = css.fontFamily;
 Chart.defaults.plugins.legend.display = false;
 Object.assign(Chart.defaults.plugins.tooltip, { padding: 10, boxPadding: 4, usePointStyle: true });
@@ -53,7 +59,7 @@ function showSummary(s) {
 function showMovement(days) {
   const line = (label, key, stroke) => ({
     label, data: days.map((day) => day[key]), borderColor: stroke, borderWidth: 2,
-    fill: true, backgroundColor: `${stroke}1f`, pointBackgroundColor: stroke, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2,
+    fill: true, backgroundColor: `${stroke}1f`, pointBackgroundColor: stroke, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: color('--surface'), pointHoverBorderWidth: 2,
   });
   drawChart('movement', {
     hasData: days.some((day) => day.stock_in || day.stock_out),
@@ -127,7 +133,7 @@ function showDistribution(categories) {
       type: 'doughnut',
       data: {
         labels: slices.map((c) => c.category),
-        datasets: [{ data: slices.map((c) => c.total_quantity), backgroundColor: SERIES, borderColor: '#fff', borderWidth: 2 }],
+        datasets: [{ data: slices.map((c) => c.total_quantity), backgroundColor: SERIES, borderColor: color('--surface'), borderWidth: 2 }],
       },
       options: {
         cutout: '62%',
@@ -165,8 +171,9 @@ function showDashboard(data) {
 
 // Poora dashboard ek hi API call se bharta hai.
 const load = createLoader($('#status'));
+let data;
 const loadDashboard = () => load(async () => {
-  const data = await api.get(`/dashboard/analytics?days=${$('#days').value}`);
+  data = await api.get(`/dashboard/analytics?days=${$('#days').value}`);
   return () => {
     $('#status').replaceChildren();
     $('#dashboard').hidden = false; // chart banne se pehle dikhana zaruri hai, warna uska size 0 aata hai
@@ -174,4 +181,5 @@ const loadDashboard = () => load(async () => {
   };
 });
 $('#days').addEventListener('change', loadDashboard);
+window.addEventListener('themechange', () => { readColors(); if (data) showDashboard(data); });
 loadDashboard();

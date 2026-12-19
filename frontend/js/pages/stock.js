@@ -75,5 +75,12 @@ if (params.has('product')) {
   }
 }
 showForm();
+// Quick search me "rice -5" likha ho to quantity bhi pehle se bhari aati hai. Save user hi karta hai.
+if (product && params.has('quantity')) {
+  const input = $('[name=quantity]', form);
+  input.value = params.get('quantity');
+  input.dispatchEvent(new Event('input'));
+}
+if (params.size) window.history.replaceState(null, '', '/stock'); // refresh par purana product dobara na chune
 searchProducts();
 showRecent();

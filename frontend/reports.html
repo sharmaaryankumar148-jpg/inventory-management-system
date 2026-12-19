@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reports | Inventory</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/pages/reports.js"></script>
 </head>
@@ -16,7 +17,8 @@
       <button class="button" type="button" id="export">Export CSV</button>
     </header>
     <nav class="report-links" aria-label="Reports">
-      <a href="#low-stock"><strong>Low stock</strong><small>Products to reorder</small></a>
+      <a href="#reorder"><strong>Reorder planner</strong><small>What to order, and how much</small></a>
+      <a href="#low-stock"><strong>Low stock</strong><small>At or below the minimum</small></a>
       <a href="#valuation"><strong>Stock valuation</strong><small>What your stock is worth</small></a>
     </nav>
     <section class="card" id="report"></section>
